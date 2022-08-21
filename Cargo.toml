@@ -7,6 +7,8 @@ authors = ["Maya Hodul <dhodul@gmail.com>"]
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-
 sdl2 = { version = "0.35.2", features = ["bundled", "static-link"] }
 gl = { path = "lib/gl" }
+
+[features]
+gl_debug = ["gl/debug"]
