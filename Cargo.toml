@@ -9,4 +9,4 @@ authors = ["Maya Hodul <dhodul@gmail.com>"]
 [dependencies]
 
 sdl2 = { version = "0.35.2", features = ["bundled", "static-link"] }
-gl = "0.14.0"
+gl = { path = "lib/gl" }

@@ -43,9 +43,13 @@ fn main() {
 
     let vertices: Vec<f32> = vec![
         // positions      // colors
-        0.5, -0.5, 0.0,   1.0, 0.0, 0.0,   // bottom right
-        -0.5, -0.5, 0.0,  0.0, 1.0, 0.0,   // bottom left
-        0.0,  0.5, 0.0,   0.0, 0.0, 1.0    // top
+        0.5,  0.5, 0.0,   1.0, 0.0, 0.0,   // bottom right
+        0.5, -0.5, 0.0,   0.0, 1.0, 0.0,   // bottom left
+       -0.0,  0.5, 0.0,   0.0, 0.0, 1.0,   // top
+        // positions      // colors
+    //     0.5, -0.5, 0.0,   1.0, 0.0, 0.0,   // bottom right
+    //    -0.5, -0.5, 0.0,   0.0, 1.0, 0.0,   // bottom left
+    //    -0.5,  0.5, 0.0,   0.0, 0.0, 1.0    // top
     ];
 
     let mut vbo: gl::types::GLuint = 0;
