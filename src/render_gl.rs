@@ -3,35 +3,36 @@ use std;
 use std::ffi::{CString, CStr};
 
 pub struct Program {
+    gl: gl::Gl,
     id: gl::types::GLuint,
 }
 
 impl Program {
-    pub fn from_shaders(shaders: &[Shader]) -> Result<Program, String> {
-        let program_id: u32 = unsafe { gl::CreateProgram() };
+    pub fn from_shaders(gl: &gl::Gl, shaders: &[Shader]) -> Result<Program, String> {
+        let program_id: u32 = unsafe { gl.CreateProgram() };
 
         for shader in shaders {
-            unsafe { gl::AttachShader(program_id, shader.id()); }
+            unsafe { gl.AttachShader(program_id, shader.id()); }
         }
 
-        unsafe { gl::LinkProgram(program_id); }
+        unsafe { gl.LinkProgram(program_id); }
 
         // Error handling
         let mut success: gl::types::GLint = 1;
         unsafe {
-            gl::GetProgramiv(program_id, gl::LINK_STATUS, &mut success);
+            gl.GetProgramiv(program_id, gl::LINK_STATUS, &mut success);
         }
 
         if success == 0 {
             let mut len: gl::types::GLint = 0;
             unsafe {
-                gl::GetProgramiv(program_id, gl::INFO_LOG_LENGTH, &mut len);
+                gl.GetProgramiv(program_id, gl::INFO_LOG_LENGTH, &mut len);
             }
 
             let error = create_whitespace_cstring_with_len(len as usize);
 
             unsafe {
-                gl::GetProgramInfoLog(
+                gl.GetProgramInfoLog(
                     program_id,
                     len,
                     std::ptr::null_mut(),
@@ -43,10 +44,10 @@ impl Program {
         }
 
         for shader in shaders {
-            unsafe { gl::DetachShader(program_id, shader.id()); }
+            unsafe { gl.DetachShader(program_id, shader.id()); }
         }
 
-        Ok(Program { id: program_id })
+        Ok(Program { gl: gl.clone(), id: program_id })
     }
 
     pub fn id(&self) -> gl::types::GLuint {
@@ -55,7 +56,7 @@ impl Program {
 
     pub fn set_used(&self) {
         unsafe {
-            gl::UseProgram(self.id);
+            self.gl.UseProgram(self.id);
         }
     }
 }
@@ -63,38 +64,39 @@ impl Program {
 impl Drop for Program {
     fn drop(&mut self) {
         unsafe {
-            gl::DeleteProgram(self.id);
+            self.gl.DeleteProgram(self.id);
         }
     }
 }
 
 pub struct Shader {
+    gl: gl::Gl,
     id: gl::types::GLuint,
 }
 
 impl Shader {
-    fn from_source(source: &CStr, kind: gl::types::GLenum) -> Result<Shader, String> {
-        let id: u32 = unsafe { gl::CreateShader(kind) };
+    fn from_source(gl: &gl::Gl, source: &CStr, kind: gl::types::GLenum) -> Result<Shader, String> {
+        let id: u32 = unsafe { gl.CreateShader(kind) };
         unsafe {
-            gl::ShaderSource(id, 1, &source.as_ptr(), std::ptr::null());
-            gl::CompileShader(id);
+            gl.ShaderSource(id, 1, &source.as_ptr(), std::ptr::null());
+            gl.CompileShader(id);
         }
 
         let mut success: gl::types::GLint = 1;
         unsafe {
-            gl::GetShaderiv(id, gl::COMPILE_STATUS, &mut success);
+            gl.GetShaderiv(id, gl::COMPILE_STATUS, &mut success);
         }
 
         if success == 0 {
             let mut len: gl::types::GLint = 0;
             unsafe {
-                gl::GetShaderiv(id, gl::INFO_LOG_LENGTH, &mut len);
+                gl.GetShaderiv(id, gl::INFO_LOG_LENGTH, &mut len);
             }
 
             let error: CString = create_whitespace_cstring_with_len(len as usize);
 
             unsafe {
-                gl::GetShaderInfoLog(
+                gl.GetShaderInfoLog(
                     id,
                     len,
                     std::ptr::null_mut(),
@@ -104,15 +106,15 @@ impl Shader {
 
             return Err(error.to_string_lossy().into_owned());
         }
-        Ok(Shader { id })
+        Ok(Shader { gl: gl.clone(), id })
     }
 
-    pub fn from_vert_source(source: &CStr) -> Result<Shader, String> {
-        Shader::from_source(source, gl::VERTEX_SHADER)
+    pub fn from_vert_source(gl: &gl::Gl, source: &CStr) -> Result<Shader, String> {
+        Shader::from_source(gl, source, gl::VERTEX_SHADER)
     }
 
-    pub fn from_frag_source(source: &CStr) -> Result<Shader, String> {
-        Shader::from_source(source, gl::FRAGMENT_SHADER)
+    pub fn from_frag_source(gl: &gl::Gl, source: &CStr) -> Result<Shader, String> {
+        Shader::from_source(gl, source, gl::FRAGMENT_SHADER)
     }
 
     pub fn id(&self) -> gl::types::GLuint { self.id }
@@ -120,7 +122,7 @@ impl Shader {
 
 impl Drop for Shader {
     fn drop(&mut self) {
-        unsafe { gl::DeleteShader(self.id); }
+        unsafe { self.gl.DeleteShader(self.id); }
     }
 }
 

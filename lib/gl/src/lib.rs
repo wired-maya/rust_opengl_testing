@@ -1,10 +1,11 @@
+use std::{rc::Rc, ops::Deref};
+
 mod bindings {
     include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
 }
 
+pub use crate::bindings::Gl as InnerGl;
 pub use bindings::*;
-
-use std::rc::Rc;
 
 #[derive(Clone)]
 pub struct Gl {
@@ -18,5 +19,13 @@ impl Gl {
         Gl {
             inner: Rc::new(bindings::Gl::load_with(loadfn))
         }
+    }
+}
+
+impl Deref for Gl {
+    type Target = bindings::Gl;
+
+    fn deref(&self) -> &bindings::Gl {
+        &self.inner
     }
 }
