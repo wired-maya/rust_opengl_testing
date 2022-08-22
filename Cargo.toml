@@ -12,6 +12,7 @@ gl = { path = "lib/gl" }
 failure = "0.1"
 render_gl_derive = { path = "render_gl_derive" }
 vec-2-10-10-10 = "0.1.2"
+nalgebra = "0.31.1"
 
 [features]
 gl_debug = ["gl/debug"]

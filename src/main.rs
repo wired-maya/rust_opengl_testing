@@ -8,25 +8,16 @@ extern crate vec_2_10_10_10;
 pub mod render_gl;
 pub mod resources;
 
+mod triangle;
+mod debug;
+
 use resources::Resources;
 use std::path::Path;
-use std::fmt::Write;
-use render_gl::data;
 
 fn main() {
     if let Err(e) = run() {
-        println!("{}", failure_to_string(e));
+        println!("{}", debug::failure_to_string(e));
     }
-}
-
-#[derive(VertexAttribPointers)]
-#[derive(Copy, Clone, Debug)]
-#[repr(C, packed)]
-struct Vertex {
-    #[location = "0"]
-    pos: data::f32_f32_f32,
-    #[location = "1"]
-    clr: data::u2_u10_u10_u10_rev_float,
 }
 
 fn run() -> Result<(), failure::Error> {
@@ -50,54 +41,14 @@ fn run() -> Result<(), failure::Error> {
     let _gl_context = window.gl_create_context().unwrap();
     let gl = gl::Gl::load_with(|s| video_subsystem.gl_get_proc_address(s) as *const std::os::raw::c_void);
     
-    // Set up shader program
-    let shader_program = render_gl::Program::from_res(&gl, &res, "shaders/triangle").unwrap();
-
-    // Set up vertex buffer object
-
-    let vertices: Vec<Vertex> = vec![
-        Vertex { pos: (0.5, -0.5, 0.0).into(),  clr: (1.0, 0.0, 0.0, 1.0).into() }, // bottom right
-        Vertex { pos: (-0.5, -0.5, 0.0).into(), clr: (0.0, 1.0, 0.0, 1.0).into() }, // bottom left
-        Vertex { pos: (0.0,  0.5, 0.0).into(),  clr: (0.0, 0.0, 1.0, 1.0).into() }  // top
-    ];
-
-    let mut vbo: gl::types::GLuint = 0;
-    unsafe {
-        gl.GenBuffers(1, &mut vbo);
-    }
-
-    unsafe {
-        gl.BindBuffer(gl::ARRAY_BUFFER, vbo);
-        gl.BufferData(
-            gl::ARRAY_BUFFER, // Target
-            (vertices.len() * std::mem::size_of::<Vertex>()) as gl::types::GLsizeiptr, // Size of data in bytes
-            vertices.as_ptr() as *const gl::types::GLvoid, // Pointer to data
-            gl::STATIC_DRAW, // Usage
-        );
-        gl.BindBuffer(gl::ARRAY_BUFFER, 0); // Unbind the buffer
-    }
-
-    // Set up vertex array object
-
-    let mut vao: gl::types::GLuint = 0;
-    unsafe {
-        gl.GenVertexArrays(1, &mut vao);
-    }
-
-    unsafe {
-        gl.BindVertexArray(vao);
-        gl.BindBuffer(gl::ARRAY_BUFFER, vbo);
-        
-        Vertex::vertex_attrib_pointers(&gl);
-
-        gl.BindBuffer(gl::ARRAY_BUFFER, 0);
-        gl.BindVertexArray(0);
-    }
+    let triangle = triangle::Triangle::new(&res, &gl)?;
 
     // Set up shared state for window
 
+    let mut viewport = render_gl::Viewport::for_window(900, 700);
+    viewport.set_used(&gl);
+
     unsafe {
-        gl.Viewport(0, 0, 900, 700);
         gl.ClearColor(0.3, 0.3, 0.5, 1.0);
     }
 
@@ -110,6 +61,13 @@ fn run() -> Result<(), failure::Error> {
         for _event in event_pump.poll_iter() {
             match _event {
                 sdl2::event::Event::Quit { .. } => break 'main,
+                sdl2::event::Event::Window {
+                    win_event: sdl2::event::WindowEvent::Resized(w, h),
+                    ..
+                } => {
+                    viewport.update_size(w, h);
+                    viewport.set_used(&gl);
+                },
                 _ => {}
             }
         }
@@ -122,41 +80,10 @@ fn run() -> Result<(), failure::Error> {
 
         // Draw triangle
 
-        shader_program.set_used();
-        unsafe {
-            gl.BindVertexArray(vao);
-            gl.DrawArrays(
-                gl::TRIANGLES, // Mode
-                0, //Starting index in the enabled arrays
-                3, // Number of indices to be rendered
-            );
-        }
+        triangle.render(&gl);
 
         window.gl_swap_window();
     }
 
     Ok(())
-}
-
-pub fn failure_to_string(e: failure::Error) -> String {
-    let mut result = String::new();
-
-    for (i, cause) in e.iter_chain().collect::<Vec<_>>().into_iter().rev().enumerate() {
-        if i > 0 {
-            let _ = writeln!(&mut result, "   Which caused the following issue:");
-        }
-        let _ = write!(&mut result, "{}", cause);
-        if let Some(backtrace) = cause.backtrace() {
-            let backtrace_str = format!("{}", backtrace);
-            if backtrace_str.len() > 0 {
-                let _ = writeln!(&mut result, " This happened at {}", backtrace);
-            } else {
-                let _ = writeln!(&mut result);
-            }
-        } else {
-            let _ = writeln!(&mut result);
-        }
-    }
-
-    result
 }
