@@ -3,6 +3,7 @@
 
 extern crate sdl2;
 extern crate gl;
+extern crate vec_2_10_10_10;
 
 pub mod render_gl;
 pub mod resources;
@@ -25,7 +26,7 @@ struct Vertex {
     #[location = "0"]
     pos: data::f32_f32_f32,
     #[location = "1"]
-    clr: data::f32_f32_f32,
+    clr: data::u2_u10_u10_u10_rev_float,
 }
 
 fn run() -> Result<(), failure::Error> {
@@ -55,9 +56,9 @@ fn run() -> Result<(), failure::Error> {
     // Set up vertex buffer object
 
     let vertices: Vec<Vertex> = vec![
-        Vertex { pos: (0.5, -0.5, 0.0).into(),  clr: (1.0, 0.0, 0.0).into() }, // bottom right
-        Vertex { pos: (-0.5, -0.5, 0.0).into(), clr: (0.0, 1.0, 0.0).into() }, // bottom left
-        Vertex { pos: (0.0,  0.5, 0.0).into(),  clr: (0.0, 0.0, 1.0).into() }  // top
+        Vertex { pos: (0.5, -0.5, 0.0).into(),  clr: (1.0, 0.0, 0.0, 1.0).into() }, // bottom right
+        Vertex { pos: (-0.5, -0.5, 0.0).into(), clr: (0.0, 1.0, 0.0, 1.0).into() }, // bottom left
+        Vertex { pos: (0.0,  0.5, 0.0).into(),  clr: (0.0, 0.0, 1.0, 1.0).into() }  // top
     ];
 
     let mut vbo: gl::types::GLuint = 0;
