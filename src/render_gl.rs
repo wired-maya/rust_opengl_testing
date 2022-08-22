@@ -1,6 +1,7 @@
 use gl;
 use std;
 use std::ffi::{CString, CStr};
+use crate::resources::Resources;
 
 pub struct Program {
     gl: gl::Gl,
@@ -48,6 +49,21 @@ impl Program {
         }
 
         Ok(Program { gl: gl.clone(), id: program_id })
+    }
+
+    pub fn from_res(gl: &gl::Gl, res: &Resources, name: &str) -> Result<Program, String> {
+        const POSSIBLE_EXT: [&str; 2] = [
+            ".vert",
+            ".frag",
+        ];
+
+        let shaders = POSSIBLE_EXT.iter()
+            .map(|file_extension| {
+                Shader::from_res(gl, res, &format!("{}{}", name, file_extension))
+            })
+            .collect::<Result<Vec<Shader>, String>>()?;
+
+        Program::from_shaders(gl, &shaders[..])
     }
 
     pub fn id(&self) -> gl::types::GLuint {
@@ -107,6 +123,25 @@ impl Shader {
             return Err(error.to_string_lossy().into_owned());
         }
         Ok(Shader { gl: gl.clone(), id })
+    }
+
+    pub fn from_res(gl: &gl::Gl, res: &Resources, name: &str) -> Result<Shader, String> {
+        const POSSIBLE_EXT: [(&str, gl::types::GLenum); 2] = [
+            (".vert", gl::VERTEX_SHADER),
+            (".frag", gl::FRAGMENT_SHADER),
+        ];
+
+        let shader_kind = POSSIBLE_EXT.iter()
+            .find(|&&(file_extension, _)| {
+                name.ends_with(file_extension)
+            })
+            .map(|&(_, kind)| kind)
+            .ok_or_else(|| format!("Can not determine shader type for resource {}", name))?;
+
+        let source = res.load_cstring(name)
+            .map_err(|e| format!("Error loading resource {}: {:?}", name, e))?;
+
+        Shader::from_source(gl, &source, shader_kind)
     }
 
     pub fn from_vert_source(gl: &gl::Gl, source: &CStr) -> Result<Shader, String> {

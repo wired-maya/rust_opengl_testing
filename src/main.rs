@@ -2,10 +2,14 @@ extern crate sdl2;
 extern crate gl;
 
 pub mod render_gl;
+pub mod resources;
 
-use std::ffi::CString;
+use resources::Resources;
+use std::path::Path;
 
 fn main() {
+    let res = Resources::from_relative_exe_path(Path::new("assets")).unwrap();
+
     let sdl = sdl2::init().unwrap();
     let video_subsystem = sdl.video().unwrap();
 
@@ -25,22 +29,7 @@ fn main() {
     let gl = gl::Gl::load_with(|s| video_subsystem.gl_get_proc_address(s) as *const std::os::raw::c_void);
     
     // Set up shader program
-
-    // Load shaders from local files
-    let vert_shader = render_gl::Shader::from_vert_source(
-        &gl,
-        &CString::new(include_str!("triangle.vert")).unwrap()
-    ).unwrap();
-    let frag_shader = render_gl::Shader::from_frag_source(
-        &gl,
-        &CString::new(include_str!("triangle.frag")).unwrap()
-    ).unwrap();
-
-    // Link shaders into a program and use it
-    let shader_program = render_gl::Program::from_shaders(
-        &gl,
-        &[vert_shader, frag_shader]
-    ).unwrap();
+    let shader_program = render_gl::Program::from_res(&gl, &res, "shaders/triangle").unwrap();
 
     // Set up vertex buffer object
 
