@@ -1,3 +1,5 @@
+#[macro_use] extern crate failure;
+
 extern crate sdl2;
 extern crate gl;
 
@@ -6,8 +8,15 @@ pub mod resources;
 
 use resources::Resources;
 use std::path::Path;
+use std::fmt::Write;
 
 fn main() {
+    if let Err(e) = run() {
+        println!("{}", failure_to_string(e));
+    }
+}
+
+fn run() -> Result<(), failure::Error> {
     let res = Resources::from_relative_exe_path(Path::new("assets")).unwrap();
 
     let sdl = sdl2::init().unwrap();
@@ -131,4 +140,29 @@ fn main() {
 
         window.gl_swap_window();
     }
+
+    Ok(())
+}
+
+pub fn failure_to_string(e: failure::Error) -> String {
+    let mut result = String::new();
+
+    for (i, cause) in e.iter_chain().collect::<Vec<_>>().into_iter().rev().enumerate() {
+        if i > 0 {
+            let _ = writeln!(&mut result, "   Which caused the following issue:");
+        }
+        let _ = write!(&mut result, "{}", cause);
+        if let Some(backtrace) = cause.backtrace() {
+            let backtrace_str = format!("{}", backtrace);
+            if backtrace_str.len() > 0 {
+                let _ = writeln!(&mut result, " This happened at {}", backtrace);
+            } else {
+                let _ = writeln!(&mut result);
+            }
+        } else {
+            let _ = writeln!(&mut result);
+        }
+    }
+
+    result
 }
