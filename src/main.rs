@@ -4,6 +4,7 @@
 extern crate sdl2;
 extern crate gl;
 extern crate vec_2_10_10_10;
+extern crate nalgebra;
 
 pub mod render_gl;
 pub mod resources;
@@ -13,6 +14,7 @@ mod debug;
 
 use resources::Resources;
 use std::path::Path;
+use nalgebra as na;
 
 fn main() {
     if let Err(e) = run() {
@@ -48,9 +50,8 @@ fn run() -> Result<(), failure::Error> {
     let mut viewport = render_gl::Viewport::for_window(900, 700);
     viewport.set_used(&gl);
 
-    unsafe {
-        gl.ClearColor(0.3, 0.3, 0.5, 1.0);
-    }
+    let color_buffer = render_gl::ColorBuffer::from_color(na::Vector3::new(0.3, 0.3, 0.5));
+    color_buffer.set_used(&gl);
 
     // Main loop
 
@@ -74,9 +75,7 @@ fn run() -> Result<(), failure::Error> {
 
         // Paint background
 
-        unsafe {
-            gl.Clear(gl::COLOR_BUFFER_BIT);
-        }
+        color_buffer.clear(&gl);
 
         // Draw triangle
 
