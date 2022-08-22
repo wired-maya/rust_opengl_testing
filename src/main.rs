@@ -1,4 +1,5 @@
 #[macro_use] extern crate failure;
+#[macro_use] extern crate render_gl_derive;
 
 extern crate sdl2;
 extern crate gl;
@@ -9,11 +10,22 @@ pub mod resources;
 use resources::Resources;
 use std::path::Path;
 use std::fmt::Write;
+use render_gl::data;
 
 fn main() {
     if let Err(e) = run() {
         println!("{}", failure_to_string(e));
     }
+}
+
+#[derive(VertexAttribPointers)]
+#[derive(Copy, Clone, Debug)]
+#[repr(C, packed)]
+struct Vertex {
+    #[location = "0"]
+    pos: data::f32_f32_f32,
+    #[location = "1"]
+    clr: data::f32_f32_f32,
 }
 
 fn run() -> Result<(), failure::Error> {
@@ -42,11 +54,10 @@ fn run() -> Result<(), failure::Error> {
 
     // Set up vertex buffer object
 
-    let vertices: Vec<f32> = vec![
-        // positions      // colors
-        0.5, -0.5, 0.0,   1.0, 0.0, 0.0,   // bottom right
-       -0.5, -0.5, 0.0,   0.0, 1.0, 0.0,   // bottom left
-        0.0,  0.5, 0.0,   0.0, 0.0, 1.0,   // top
+    let vertices: Vec<Vertex> = vec![
+        Vertex { pos: (0.5, -0.5, 0.0).into(),  clr: (1.0, 0.0, 0.0).into() }, // bottom right
+        Vertex { pos: (-0.5, -0.5, 0.0).into(), clr: (0.0, 1.0, 0.0).into() }, // bottom left
+        Vertex { pos: (0.0,  0.5, 0.0).into(),  clr: (0.0, 0.0, 1.0).into() }  // top
     ];
 
     let mut vbo: gl::types::GLuint = 0;
@@ -58,7 +69,7 @@ fn run() -> Result<(), failure::Error> {
         gl.BindBuffer(gl::ARRAY_BUFFER, vbo);
         gl.BufferData(
             gl::ARRAY_BUFFER, // Target
-            (vertices.len() * std::mem::size_of::<f32>()) as gl::types::GLsizeiptr, // Size of data in bytes
+            (vertices.len() * std::mem::size_of::<Vertex>()) as gl::types::GLsizeiptr, // Size of data in bytes
             vertices.as_ptr() as *const gl::types::GLvoid, // Pointer to data
             gl::STATIC_DRAW, // Usage
         );
@@ -76,25 +87,7 @@ fn run() -> Result<(), failure::Error> {
         gl.BindVertexArray(vao);
         gl.BindBuffer(gl::ARRAY_BUFFER, vbo);
         
-        gl.EnableVertexAttribArray(0); // This is "layout (location = 0)" in vertex shader
-        gl.VertexAttribPointer(
-            0, // Index of the generic vertex attribute ("layout (location = 0)")
-            3, // The number of components per generic vertex attribute
-            gl::FLOAT, // Data type
-            gl::FALSE, // Normalized (int-to-float conversion)
-            (6 * std::mem::size_of::<f32>()) as gl::types::GLint, // Stride (byte offset between consecutive attributes)
-            std::ptr::null(), // Offset of the first component
-        );
-
-        gl.EnableVertexAttribArray(1); // This is "layout (location = 0)" in vertex shader
-        gl.VertexAttribPointer(
-            1, // Index of the generic vertex attribute ("layout (location = 0)")
-            3, // The number of components per generic vertex attribute
-            gl::FLOAT, // Data type
-            gl::FALSE, // Normalized (int-to-float conversion)
-            (6 * std::mem::size_of::<f32>()) as gl::types::GLint, // Stride (byte offset between consecutive attributes)
-            (3 * std::mem::size_of::<f32>()) as *const gl::types::GLvoid // Offset of the first component
-        );
+        Vertex::vertex_attrib_pointers(&gl);
 
         gl.BindBuffer(gl::ARRAY_BUFFER, 0);
         gl.BindVertexArray(0);
