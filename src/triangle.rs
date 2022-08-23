@@ -26,9 +26,9 @@ impl Triangle {
 
         // Set up vertex buffer object
         let vertices: Vec<Vertex> = vec![
-            Vertex { pos: (0.5, -0.5, 0.0).into(),  clr: (1.0, 0.0, 0.0, 1.0).into() }, // bottom right
             Vertex { pos: (-0.5, -0.5, 0.0).into(), clr: (0.0, 1.0, 0.0, 1.0).into() }, // bottom left
-            Vertex { pos: (0.0,  0.5, 0.0).into(),  clr: (0.0, 0.0, 1.0, 1.0).into() }  // top
+            Vertex { pos: (0.5, -0.5, 0.0).into(),  clr: (1.0, 0.0, 0.0, 1.0).into() }, // bottom right
+            Vertex { pos: (-0.5,  0.5, 0.0).into(), clr: (0.0, 0.0, 1.0, 1.0).into() }  // top
         ];
 
         let vbo = buffer::ArrayBuffer::new(&gl);

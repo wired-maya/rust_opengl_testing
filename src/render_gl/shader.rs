@@ -64,9 +64,10 @@ impl Program {
     }
 
     pub fn from_res(gl: &gl::Gl, res: &Resources, name: &str) -> Result<Program, Error> {
-        const POSSIBLE_EXT: [&str; 2] = [
+        const POSSIBLE_EXT: [&str; 3] = [
             ".vert",
             ".frag",
+            ".geom"
         ];
 
         let resource_names = POSSIBLE_EXT
@@ -146,9 +147,10 @@ impl Shader {
     }
 
     pub fn from_res(gl: &gl::Gl, res: &Resources, name: &str) -> Result<Shader, Error> {
-        const POSSIBLE_EXT: [(&str, gl::types::GLenum); 2] = [
+        const POSSIBLE_EXT: [(&str, gl::types::GLenum); 3] = [
             (".vert", gl::VERTEX_SHADER),
             (".frag", gl::FRAGMENT_SHADER),
+            (".geom", gl::GEOMETRY_SHADER)
         ];
 
         let shader_kind = POSSIBLE_EXT
