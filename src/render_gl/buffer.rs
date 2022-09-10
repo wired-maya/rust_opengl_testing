@@ -50,7 +50,7 @@ impl<B> Buffer<B> where B: BufferType {
     pub fn static_draw_data<T>(&self, data: &[T]) {
         unsafe {
             self.gl.BufferData(
-                gl::ARRAY_BUFFER, // Target
+                B::BUFFER_TYPE, // Target
                 (data.len() * std::mem::size_of::<T>()) as gl::types::GLsizeiptr, // Size of data in bytes
                 data.as_ptr() as *const gl::types::GLvoid, // Pointer to data
                 gl::STATIC_DRAW, // Usage

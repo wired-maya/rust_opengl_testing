@@ -64,10 +64,9 @@ impl Program {
     }
 
     pub fn from_res(gl: &gl::Gl, res: &Resources, name: &str) -> Result<Program, Error> {
-        const POSSIBLE_EXT: [&str; 3] = [
+        const POSSIBLE_EXT: [&str; 2] = [
             ".vert",
-            ".frag",
-            ".geom"
+            ".frag"
         ];
 
         let resource_names = POSSIBLE_EXT
